@@ -7,6 +7,13 @@
 
 body{--lime:#9cf5cb;font-size:16px;padding-bottom:env(safe-area-inset-bottom)}strong{font-size:20px}button{min-height:42px}button.primary{border-radius:13px}#pick{min-width:210px}#welcome{border:0;background:radial-gradient(ellipse at 50% 35%,#243d39,transparent 70%)}#welcome svg{filter:hue-rotate(18deg)}select{appearance:none;background:#242b2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white'/%3E%3C/svg%3E") no-repeat right 12px center/12px;padding-right:34px}#presets,nav,#tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}#presets button,nav button,#tabs button{flex:none}#presets button{padding:5px;font-size:14px;background:transparent}#presets canvas{width:80px;height:68px;object-fit:cover;border-radius:8px;margin-bottom:6px}#tabs{margin:12px 0}#controls{height:195px;overflow:auto}input[type=range]{height:24px;margin:0}label{margin-top:10px}dialog{background:#20302f;color:white;border:1px solid #516664;border-radius:20px;max-width:85vw}dialog::backdrop{background:#000b}#info{max-width:50%;font-size:12px}#stage{min-width:0}#editor>*{min-width:0}#size input{font-size:16px!important}#size label{min-width:0}
 @media(max-width:820px){header{padding:8px 12px}#editor{grid-template-columns:minmax(0,1fr);gap:8px}section,aside{padding:10px;gap:6px}main{padding:5px}#stage{min-height:120px}#view{max-height:34dvh}nav button{font-size:14px;padding:7px}#controls{height:155px}#welcome{min-height:75dvh}#tabs button{padding:7px}footer{font-size:12px}#info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+#brushes,#colors{display:flex;gap:6px;overflow-x:auto;padding:4px 1px;scrollbar-width:none}
+#brushes button{white-space:nowrap}#colors button{width:40px;height:40px;min-height:40px;border-radius:50%;border:3px solid #202527}#colors .active{outline:2px solid white;outline-offset:-2px}
+#beauty p{font-size:14px;margin:4px 0;color:#cfdfdb}#beauty label{flex:1;min-width:0;margin:6px 0}#beauty output{color:#9cf5cb}
+#beauty input{height:32px}#beauty .row{flex-wrap:nowrap}
+#view{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#tabs button:nth-child(2){color:#ffb9c7}
+@media(max-width:820px){body.ret nav{display:none}body.ret #view{max-height:40dvh}body.ret section{position:sticky;top:0;z-index:2}body.ret hr{margin:8px 0}}
 </style>
 <header><strong><i>◈</i>Chỉnh ảnh</strong><button id="openBtn">＋ Mở ảnh</button><input type="file" id="file" accept="image/*" hidden></header>
 <main>
@@ -18,14 +25,17 @@ body{--lime:#9cf5cb;font-size:16px;padding-bottom:env(safe-area-inset-bottom)}st
 <g clip-path="url(#frame)"><path fill="#ffbb8e" d="M40 25h225v155H40z"/><circle cx="192" cy="81" r="30" fill="#fff3b3"/><path fill="#cf7460" d="M37 128L107 66l98 88 68-70v100H37"/><path fill="#387772" d="M37 164Q105 155 160 118T270 91v95H37"/><path fill="#153f42" d="M37 98Q110 113 162 148T270 140v47H37"/></g></g>
 <path fill="#d3ff91" d="M283 9q2 24 24 26-22 2-24 26-3-24-24-26 21-2 24-26M21 132q2 16 16 18-14 2-16 18-2-16-16-18 14-2 16-18"/>
 </svg>
-<h1>Chỉnh ảnh trong tích tắc</h1><p>13 bộ màu và 14 công cụ tinh chỉnh</p>
+<h1>Chỉnh ảnh trong tích tắc</h1><p>Mịn da · Trang điểm · 13 bộ màu</p>
 <button class="primary" id="pick">Chọn ảnh</button><small>JPG · PNG · WebP</small></div>
 <div id="editor" hidden>
 <section><nav><button id="undo">Hoàn tác</button><button id="redo">Làm lại</button><button id="rotate">Xoay</button><button id="flip">Lật ngang</button><button id="crop">Cắt ảnh</button></nav>
 <div id="stage"><canvas id="view"></canvas></div>
 <div class="row" id="cropbar" hidden>Kéo trên ảnh để chọn vùng cắt<button id="apply" class="primary">Áp dụng</button><button id="cancel">Hủy</button></div>
 <div class="row"><small id="info"></small><button id="compare">Xem ảnh gốc</button></div></section>
-<aside><div class="row"><h2>Tinh chỉnh</h2><button id="reset">Đặt lại tất cả</button></div><div id="tabs"></div><div class="row" id="presets"></div><div hidden id="controls"></div><form hidden id="size"><h2>Kích thước ảnh (px)</h2>
+<aside><div class="row"><h2>Tinh chỉnh</h2><button id="reset">Đặt lại tất cả</button></div><div id="tabs"></div><div id="beauty" hidden>
+<div id="brushes"></div><div id="colors"></div>
+<div class="row"><label>Cỡ cọ <output id="radiusValue"></output><input id="radius" type="range" min="1" max="32" value="12"></label><label>Độ đậm <output id="powerValue"></output><input id="power" type="range" min="1" max="100" value="65"></label></div>
+<p id="hint"></p><div class="row"><button id="backStroke">Hoàn tác</button><button id="forwardStroke">Làm lại</button><button id="wipe">Xóa lớp</button></div></div><div class="row" id="presets"></div><div hidden id="controls"></div><form hidden id="size"><h2>Kích thước ảnh (px)</h2>
 <div class="row"><label>Chiều rộng<input id="sw" type="number" min="1" max="32767" required></label>×<label>Chiều cao<input id="sh" type="number" min="1" max="32767" required></label></div>
 <div class="row"><label><input id="lock" type="checkbox" checked>Giữ tỷ lệ</label><button>Áp dụng</button></div></form><hr>
 <div class="row"><select id="format" aria-label="Định dạng"><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select><button class="primary" id="save">Xuất ảnh</button></div></aside></div>
@@ -34,7 +44,70 @@ body{--lime:#9cf5cb;font-size:16px;padding-bottom:env(safe-area-inset-bottom)}st
 const $=id=>document.getElementById(id),v=$('view'),ctx=v.getContext('2d'),base=document.createElement('canvas')
 const filters={'Tự nhiên':[0,0,0,0],'Trong veo':[6,5,12,0],'Nắng mai':[6,0,10,16],'Đào':[9,-4,-6,12,8],'Hoàng hôn':[0,12,23,32],'Biển xanh':[1,8,16,-22],'Rừng':[-3,12,16,-4,-14],'Phim 35':[4,-12,-14,8],'Điện ảnh':[-5,20,-12,-8],'Mờ sương':[9,-22,-20,0],'Đêm':[-10,20,-24,-20],'Đơn sắc':[0,0,-100,0],'Bạc':[6,-12,-100,0],'Noir':[-5,34,-100,0]}
 let img,nameOnly,s,historyList,pos,original=false,cropping=false,box,start,token=0
-function initial(){return {ops:[],preset:'Tự nhiên',a:Array(14).fill(0)}}
+
+let tool=0,shade=0,stroke=null
+const brushes=['Mịn da','Son môi','Má hồng','Màu mắt','Bắt sáng','Tẩy']
+const shades=[[],['#c02c47','#ae234c','#e65e52','#b34f4a','#8b2544','#bb6a62'],['#f38692','#f79570','#d65379','#d3796b','#d686ad','#c66055'],['#865245','#b38569','#96689c','#674a59','#5f6578','#ab8565'],[],[]]
+const tips=['Tô nhẹ lên da, tránh mắt và môi để giữ nét.','Chọn màu rồi dùng cọ nhỏ tô theo viền môi.','Chạm nhẹ lên gò má để tạo màu ửng tự nhiên.','Tô bầu mắt bằng cọ nhỏ, tránh lòng mắt.','Chạm lên sống mũi hoặc gò má để tạo điểm sáng.','Tô lên vùng muốn xóa hiệu ứng làm đẹp.']
+function brushMode(){
+let on=!$('beauty').hidden&&!cropping&&!original
+document.body.classList.toggle('ret',on)
+v.style.touchAction=on||cropping?'none':'auto';v.style.cursor=on||cropping?'crosshair':'default'
+$('backStroke').disabled=!pos;$('forwardStroke').disabled=!historyList||pos>=historyList.length-1
+$('wipe').disabled=!s?.strokes.length
+}
+for(let id of ['power','radius']){let el=$(id);el.oninput=()=>$(id+'Value').value=el.value+'%';el.oninput()}
+brushes.forEach((title,i)=>{
+let b=document.createElement('button');b.textContent=title;$('brushes').append(b)
+b.onclick=()=>{
+tool=i;shade=0;for(let el of $('brushes').children)el.classList.toggle('active',el===b)
+$('radius').value=[12,3,17,5,7,8][i];$('power').value=[65,48,36,42,36,100][i];$('radius').oninput();$('power').oninput()
+$('hint').textContent=tips[i];$('colors').replaceChildren();$('colors').hidden=!shades[i].length
+shades[i].forEach((color,j)=>{let el=document.createElement('button');el.style.background=color;el.setAttribute('aria-label',title+' '+(1+j));el.onclick=()=>{shade=j;for(let other of $('colors').children)other.classList.toggle('active',other===el)};$('colors').append(el);if(!j)el.click()})
+}})
+$('brushes').firstChild.click()
+$('backStroke').onclick=()=>move(-1);$('forwardStroke').onclick=()=>move(1);$('wipe').onclick=()=>{s.strokes=[];commit()}
+function beautify(g,w,h,m){
+if(!s.strokes.length)return
+let small=document.createElement('canvas'),k=Math.max(2,Math.max(w,h)/190)
+small.width=Math.ceil(w/k);small.height=Math.ceil(h/k)
+let sg=small.getContext('2d');sg.imageSmoothingQuality='high';sg.drawImage(g.canvas,0,0,small.width,small.height)
+let tile=document.createElement('canvas');tile.width=tile.height=512;let tg=tile.getContext('2d',{willReadFrequently:true})
+let marks=s.strokes.map(o=>{
+let pts=o.points.map(([x,y])=>m.transformPoint({x,y}))
+let r=Math.max(1,o.r*Math.sqrt(Math.abs(m.a*m.d-m.b*m.c)))
+let left=w,right=0,top=h,bottom=0
+for(let p of pts){left=Math.min(left,p.x-r);right=Math.max(right,p.x+r);top=Math.min(top,p.y-r);bottom=Math.max(bottom,p.y+r)}
+return {...o,pts,r,left,right,top,bottom}})
+for(let y=0;y<h;y+=512)for(let x=0;x<w;x+=512){
+let W=Math.min(512,w-x),H=Math.min(512,h-y),list=marks.filter(o=>o.left<x+W&&o.top<y+H&&o.right>x&&o.bottom>y)
+if(!list.length)continue
+let im=g.getImageData(x,y,W,H),d=im.data,raw=d.slice(),mask=new Uint8Array(W*H)
+tg.clearRect(0,0,512,512);tg.drawImage(small,-x,-y,w,h);let soft=tg.getImageData(0,0,W,H).data
+for(let o of list){
+mask.fill(0)
+let {pts,r,t,power,color}=o
+for(let j=0;j<pts.length;j++){
+let b=pts[j],a=pts[j?j-1:0],dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy||1
+let u0=Math.max(x,Math.floor(Math.min(a.x,b.x)-r)),u1=Math.min(x+W,Math.ceil(Math.max(a.x,b.x)+r))
+let v0=Math.max(y,Math.floor(Math.min(a.y,b.y)-r)),v1=Math.min(y+H,Math.ceil(Math.max(a.y,b.y)+r))
+for(let v=v0;v<v1;v++)for(let u=u0;u<u1;u++){
+let xx=u+.5-a.x,yy=v+.5-a.y,z=Math.max(0,Math.min(1,(xx*dx+yy*dy)/len)),q=((xx-z*dx)**2+(yy-z*dy)**2)/(r*r)
+if(q>=1)continue
+let index=(v-y)*W+u-x,alpha=t===1?Math.min(1,3*(1-q)):t===2||t===4?(1-q)**2:Math.min(1,1.65*(1-q))
+mask[index]=Math.max(mask[index],Math.round(255*alpha))
+}}
+for(let j=0;j<mask.length;j++)if(mask[j]){
+let i=j*4,f=mask[j]*power/255,l=(d[i]+2*d[i+1]+d[i+2])/1020
+if(t===0)f/=1+((Math.abs(soft[i]-d[i])+Math.abs(soft[i+1]-d[i+1])+Math.abs(soft[i+2]-d[i+2]))/96)**2
+for(let a=0;a<3;a++){
+let old=d[i+a],val=t===0?soft[i+a]:t===5?raw[i+a]:t===4?old+(255-old)*.55:color[a]*(.5+.85*l)
+d[i+a]=old+(val-old)*f
+}}}
+g.putImageData(im,x,y)}
+small.width=tile.width=1
+}
+function initial(){return {strokes:[],ops:[],preset:'Tự nhiên',a:Array(14).fill(0)}}
 function grade(g,w,h,p,a){
 let [br,co,sa,t,ti=0]=filters[p],e=2**(a[0]/50),c=1+(co+a[1])*.009,sat=(1+sa*.01)*(1+a[8]*.01),temp=(t+a[5])*.0028,tint=(ti+a[6])*.002,ang=a[9]*Math.PI/100,cs=Math.cos(ang),sn=Math.sin(ang)
 for(let y=0;y<h;y+=256){let top=Math.max(0,y-1),chunk=g.getImageData(0,top,w,Math.min(h,y+257)-top),d=chunk.data,raw=a[10]||a[11]?d.slice():null
@@ -60,7 +133,7 @@ return {w,h,m}}
 function render(out,scale){
 let {w,h,m}=geometry();out.width=Math.max(1,Math.round(w*scale));out.height=Math.max(1,Math.round(h*scale))
 let g=out.getContext('2d');if(out!==base&&$('format').value==='jpeg'){g.fillStyle='white';g.fillRect(0,0,out.width,out.height)}
-g.imageSmoothingQuality="high";g.scale(out.width/w,out.height/h);g.transform(m.a,m.b,m.c,m.d,m.e,m.f);g.drawImage(img,0,0);if(!original)grade(g,out.width,out.height,s.preset,s.a)}
+g.imageSmoothingQuality="high";g.scale(out.width/w,out.height/h);g.transform(m.a,m.b,m.c,m.d,m.e,m.f);g.drawImage(img,0,0);if(!original){grade(g,out.width,out.height,s.preset,s.a);beautify(g,out.width,out.height,g.getTransform())}}
 function paint(){
 ctx.clearRect(0,0,v.width,v.height);ctx.drawImage(base,0,0)
 if(box){let {x,y,w,h}=box;ctx.fillStyle='#0009';ctx.fillRect(0,0,v.width,v.height);ctx.clearRect(x,y,w,h);ctx.drawImage(base,x,y,w,h,x,y,w,h);ctx.strokeStyle='#c0f779';ctx.lineWidth=3;ctx.strokeRect(x,y,w,h)}
@@ -69,10 +142,10 @@ function refresh(){
 let {w,h}=geometry();$('sw').value=w;$('sh').value=h;$('size').querySelectorAll('input,button').forEach(el=>el.disabled=original||cropping);render(base,Math.min(1,960/Math.max(w,h)));v.width=base.width;v.height=base.height;paint()
 $('info').textContent=nameOnly+' · '+w+' × '+h+' px'
 $('compare').textContent=original?'Trở lại bản sửa':'Xem ảnh gốc'
-$('cropbar').hidden=!cropping;v.style.touchAction=cropping?'none':'auto';v.style.cursor=cropping?'crosshair':'default'
+$('cropbar').hidden=!cropping;brushMode()
 $('undo').disabled=pos===0;$('redo').disabled=pos===historyList.length-1
 document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('active',b.textContent===s.preset))
-document.querySelectorAll('input[type=range]').forEach((r,i)=>{r.value=s.a[i];r.previousElementSibling.value=s.a[i]})}
+document.querySelectorAll('#controls input[type=range]').forEach((r,i)=>{r.value=s.a[i];r.previousElementSibling.value=s.a[i]})}
 function syncSize(width){
 let {w,h}=geometry(),n=+(width?$('sw'):$('sh')).value
 if($('lock').checked&&n>0)$(width?'sh':'sw').value=Math.max(1,Math.round(n*(width?h/w:w/h)))}
@@ -104,8 +177,26 @@ function point(e){let r=v.getBoundingClientRect();return [Math.round(v.width*Mat
 v.onpointerdown=e=>{if(cropping){v.setPointerCapture(e.pointerId);start=point(e);box=null;paint()}}
 v.onpointermove=e=>{if(!start)return;let [a,b]=start,[c,d]=point(e),w=Math.abs(c-a),h=Math.abs(d-b);box=w&&h?{x:Math.min(a,c),y:Math.min(b,d),w,h}:null;paint()}
 v.onpointerup=v.onpointercancel=()=>start=null
+
+let cropStart=v.onpointerdown,cropMove=v.onpointermove,cropEnd=v.onpointerup
+function addPoint(e){
+let [x,y]=point(e),q=stroke.inv.transformPoint({x,y}),last=stroke.points.at(-1)
+if(last&&Math.hypot(last[0]-q.x,last[1]-q.y)<stroke.r*.09)return
+stroke.points.push([q.x,q.y]);ctx.save();ctx.beginPath();ctx.arc(x,y,stroke.screen,0,Math.PI*2)
+ctx.fillStyle=stroke.hex+'42';ctx.fill();ctx.restore()
+}
+v.onpointerdown=e=>{
+if(cropping)return cropStart(e)
+if(!document.body.classList.contains('ret')||stroke||!e.isPrimary)return
+let inv=base.getContext('2d').getTransform().inverse(),screen=Math.min(v.width,v.height)*$('radius').value/200
+let hex=shades[tool][shade]||['#94ffdb','','','','#ffebb1','#eeeeee'][tool]
+stroke={id:e.pointerId,inv,screen,hex,t:tool,color:hex.match(/[a-f0-9]{2}/gi).map(n=>parseInt(n,16)),power:$('power').value/100,r:screen*Math.sqrt(Math.abs(inv.a*inv.d-inv.b*inv.c)),points:[]}
+v.setPointerCapture(e.pointerId);addPoint(e)}
+v.onpointermove=e=>{if(cropping)return cropMove(e);if(stroke?.id===e.pointerId)addPoint(e)}
+v.onpointerup=e=>{if(cropping)return cropEnd(e);if(stroke?.id!==e.pointerId)return;addPoint(e);let {t,power,r,points,color}=stroke;stroke=null;s.strokes.push({t,power,r,points,color});commit()}
+v.onpointercancel=()=>{stroke=null;start=null;paint()}
 $('apply').onclick=()=>{if(!box)return;let {w,h}=geometry(),a=w/v.width,b=h/v.height,x=Math.round(box.x*a),y=Math.round(box.y*b);s.ops.push({x,y,w:Math.round((box.x+box.w)*a)-x,h:Math.round((box.y+box.h)*b)-y});commit()}
-;['Bộ màu','Ánh sáng','Màu','Chi tiết','Cỡ'].forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{for(let el of $('tabs').children)el.classList.toggle('active',el===b);$('size').hidden=i!==4;$('presets').hidden=i!==0;$('controls').hidden=!i||i===4;Array.from($('controls').children).forEach((l,j)=>l.hidden=i!==1+Math.floor(j/5));$('controls').scrollTop=0};$('tabs').append(b);if(!i)b.click()})
+;['Bộ màu','Làm đẹp','Ánh sáng','Màu','Chi tiết','Cỡ'].forEach((t,n)=>{let i=[0,5,1,2,3,4][n];let b=document.createElement('button');b.textContent=t;b.onclick=()=>{for(let el of $('tabs').children)el.classList.toggle('active',el===b);$('size').hidden=i!==4;$('presets').hidden=i!==0;$('beauty').hidden=i!==5;$('controls').hidden=!i||i>=4;brushMode();Array.from($('controls').children).forEach((l,j)=>l.hidden=i!==1+Math.floor(j/5));$('controls').scrollTop=0};$('tabs').append(b);if(!i)b.click()})
 function thumbs(){for(let b of $('presets').children){let cv=b.querySelector('canvas')||document.createElement('canvas');cv.width=120;cv.height=100;let g=cv.getContext('2d'),z=Math.max(120/img.width,100/img.height);g.drawImage(img,(120-img.width*z)/2,(100-img.height*z)/2,img.width*z,img.height*z);grade(g,120,100,b.textContent,Array(14).fill(0));b.prepend(cv)}}
 async function load(f){if(!f)return;let id=++token,url=URL.createObjectURL(f),im=new Image()
 try{im.src=url;await im.decode();if(id!==token)return;if(!im.width||!im.height)throw Error()
